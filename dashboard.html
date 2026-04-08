@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#00e676",
+            "on-primary": "#003918",
+            "primary": "#75ff9e",
+            "primary-fixed-dim": "#00e475",
+            "secondary": "#ffdf9e",
+            "error": "#ffb4ab",
+            "surface-container": "#171f33",
+            "surface-container-low": "#131b2e",
+            "surface-container-high": "#222a3d",
+            "surface-container-highest": "#2d3449",
+            "surface-container-lowest": "#060e20",
+            "on-surface": "#dae2fd",
+            "on-surface-variant": "#bacbb9",
+            "outline-variant": "#3b4a3d"
+          },
+          "fontFamily": {
+            "headline": ["Space Grotesk"],
+            "body": ["Inter"],
+            "label": ["Inter"]
+          }
+        },
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1326;
+      min-height: max(884px, 100dvh);
+    }
+
+    .headline-font {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .glass-panel {
+      backdrop-filter: blur(24px);
+    }
+
+    .pulse-emerald {
+      box-shadow: 0 0 15px rgba(0, 230, 118, 0.4);
+    }
+
+    .pulse-amber {
+      box-shadow: 0 0 15px rgba(250, 189, 0, 0.4);
+    }
+
+    .pulse-error {
+      box-shadow: 0 0 15px rgba(255, 180, 171, 0.4);
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body class="text-on-surface overflow-x-hidden">
+  <!-- TopAppBar -->
+  <header
+    class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-[#0b1326] bg-gradient-to-b from-[#1a2332] to-[#0b1326] shadow-none">
+    <div class="flex items-center gap-3">
+      <span class="material-symbols-outlined text-[#00E676] text-2xl">traffic</span>
+      <h1 class="font-['Space_Grotesk'] font-bold text-lg tracking-tight text-[#00E676]">🚦 AI Traffic Signal Control
+        System</h1>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex gap-6 mr-6">
+        <span class="nav-btn text-[#00E676] font-medium cursor-pointer" data-target="view-live">Live Pulse</span>
+        <span class="nav-btn text-slate-400 hover:text-[#00E676] transition-colors cursor-pointer"
+          data-target="view-logic">Signal Logic</span>
+        <span class="nav-btn text-slate-400 hover:text-[#00E676] transition-colors cursor-pointer"
+          data-target="view-analytics">Flow Analytics</span>
+      </div>
+      <div class="flex items-center gap-2 cursor-pointer active:scale-95 nav-btn" data-target="view-profile">
+        <div
+          class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary text-xs font-bold">
+          SO</div>
+        <span class="text-slate-400 text-sm font-medium hidden sm:block">System Operator</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- NavigationDrawer (Sidebar) -->
+  <aside
+    class="fixed left-0 top-0 w-72 h-full z-40 pt-20 bg-[#0b1326]/40 backdrop-blur-3xl rounded-r-xl hidden lg:block border-r border-white/5">
+    <div class="px-6 mb-8">
+      <h2 class="headline-font text-[#00E676] font-bold text-xl">City Mirror v1.0</h2>
+      <p class="text-slate-400 text-xs mt-1">Online • Zone 7 • Control Active</p>
+    </div>
+    <nav class="flex flex-col gap-1 px-2">
+      <div
+        class="nav-btn bg-emerald-500/10 text-[#00E676] rounded-lg px-4 py-3 flex items-center gap-3 font-medium cursor-pointer"
+        data-target="view-live">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span>Live Pulse</span>
+      </div>
+      <div
+        class="nav-btn text-slate-400 hover:text-slate-200 hover:bg-white/5 rounded-lg px-4 py-3 flex items-center gap-3 transition-all cursor-pointer"
+        data-target="view-logic">
+        <span class="material-symbols-outlined">settings_input_component</span>
+        <span>Signal Logic</span>
+      </div>
+      <div
+        class="nav-btn text-slate-400 hover:text-slate-200 hover:bg-white/5 rounded-lg px-4 py-3 flex items-center gap-3 transition-all cursor-pointer"
+        data-target="view-analytics">
+        <span class="material-symbols-outlined">query_stats</span>
+        <span>Flow Analytics</span>
+      </div>
+      <div
+        class="nav-btn text-slate-400 hover:text-slate-200 hover:bg-white/5 rounded-lg px-4 py-3 flex items-center gap-3 transition-all cursor-pointer"
+        data-target="view-logs">
+        <span class="material-symbols-outlined">terminal</span>
+        <span>System Logs</span>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main Content Canvas -->
+  <main class="lg:ml-72 pt-24 pb-32 px-6 min-h-screen">
+    <div class="max-w-7xl mx-auto space-y-8">
+
+      <!-- VIEW: LIVE PULSE (DASHBOARD) -->
+      <div id="view-live" class="view-section active space-y-8">
+        <section class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="bg-surface-container rounded-xl p-5 flex flex-col gap-2 border border-white/5">
+            <span class="text-on-surface-variant text-xs font-medium uppercase tracking-wider">Simulation
+              Progress</span>
+            <span class="headline-font text-3xl font-bold text-primary">Step: 0</span>
+          </div>
+          <div class="bg-surface-container rounded-xl p-5 flex flex-col gap-2 border border-white/5">
+            <span class="text-on-surface-variant text-xs font-medium uppercase tracking-wider">Optimization
+              Reward</span>
+            <span class="headline-font text-3xl font-bold text-primary-fixed-dim">Reward: +0</span>
+          </div>
+          <div class="bg-surface-container rounded-xl p-5 flex flex-col gap-2 border border-white/5">
+            <span class="text-on-surface-variant text-xs font-medium uppercase tracking-wider">Global Traffic
+              Density</span>
+            <span class="headline-font text-3xl font-bold text-secondary">Total: 0 cars</span>
+          </div>
+          <div class="bg-surface-container rounded-xl p-5 flex flex-col gap-2 ring-1 ring-primary-container/20">
+            <span class="text-on-surface-variant text-xs font-medium uppercase tracking-wider">System Impact</span>
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">check_circle</span>
+              <span class="headline-font text-lg font-bold text-primary">✅ Live System</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lane Visualization Grid -->
+        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6" id="lane-grid">
+          <!-- Javascript dynamic lanes container -->
+          <div class="bg-surface-container rounded-xl p-6 relative overflow-hidden transition-all duration-300">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="headline-font text-xl font-bold text-on-surface">Lane A</h3>
+                <p class="text-xs font-bold uppercase tracking-tighter mt-1">State: Resolving...</p>
+              </div>
+              <span class="material-symbols-outlined text-3xl opacity-50" data-icon="traffic">traffic</span>
+            </div>
+            <div class="mb-6 space-y-3">
+              <div class="flex justify-between text-sm">
+                <span class="text-on-surface-variant">Vehicle Density</span>
+                <span class="font-mono">Loading...</span>
+              </div>
+              <div class="w-full h-3 bg-surface-container-lowest rounded-full overflow-hidden">
+                <div class="h-full bg-primary/40 rounded-full transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+            <button
+              class="w-full py-3 rounded-lg bg-surface-container-highest text-on-surface font-bold tracking-wide border border-outline-variant hover:bg-surface-bright transition-all active:scale-95 cursor-pointer">Turn
+              GREEN</button>
+          </div>
+          <div class="bg-surface-container rounded-xl p-6 relative overflow-hidden transition-all duration-300">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="headline-font text-xl font-bold text-on-surface">Lane B</h3>
+                <p class="text-xs font-bold uppercase tracking-tighter mt-1">State: Resolving...</p>
+              </div>
+              <span class="material-symbols-outlined text-3xl opacity-50" data-icon="traffic">traffic</span>
+            </div>
+            <div class="mb-6 space-y-3">
+              <div class="flex justify-between text-sm">
+                <span class="text-on-surface-variant">Vehicle Density</span>
+                <span class="font-mono">Loading...</span>
+              </div>
+              <div class="w-full h-3 bg-surface-container-lowest rounded-full overflow-hidden">
+                <div class="h-full bg-primary/40 rounded-full transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+            <button
+              class="w-full py-3 rounded-lg bg-surface-container-highest text-on-surface font-bold tracking-wide border border-outline-variant hover:bg-surface-bright transition-all active:scale-95 cursor-pointer">Turn
+              GREEN</button>
+          </div>
+          <div class="bg-surface-container rounded-xl p-6 relative overflow-hidden transition-all duration-300">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="headline-font text-xl font-bold text-on-surface">Lane C</h3>
+                <p class="text-xs font-bold uppercase tracking-tighter mt-1">State: Resolving...</p>
+              </div>
+              <span class="material-symbols-outlined text-3xl opacity-50" data-icon="traffic">traffic</span>
+            </div>
+            <div class="mb-6 space-y-3">
+              <div class="flex justify-between text-sm">
+                <span class="text-on-surface-variant">Vehicle Density</span>
+                <span class="font-mono">Loading...</span>
+              </div>
+              <div class="w-full h-3 bg-surface-container-lowest rounded-full overflow-hidden">
+                <div class="h-full bg-primary/40 rounded-full transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+            <button
+              class="w-full py-3 rounded-lg bg-surface-container-highest text-on-surface font-bold tracking-wide border border-outline-variant hover:bg-surface-bright transition-all active:scale-95 cursor-pointer">Turn
+              GREEN</button>
+          </div>
+          <div class="bg-surface-container rounded-xl p-6 relative overflow-hidden transition-all duration-300">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="headline-font text-xl font-bold text-on-surface">Lane D</h3>
+                <p class="text-xs font-bold uppercase tracking-tighter mt-1">State: Resolving...</p>
+              </div>
+              <span class="material-symbols-outlined text-3xl opacity-50" data-icon="traffic">traffic</span>
+            </div>
+            <div class="mb-6 space-y-3">
+              <div class="flex justify-between text-sm">
+                <span class="text-on-surface-variant">Vehicle Density</span>
+                <span class="font-mono">Loading...</span>
+              </div>
+              <div class="w-full h-3 bg-surface-container-lowest rounded-full overflow-hidden">
+                <div class="h-full bg-primary/40 rounded-full transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+            <button
+              class="w-full py-3 rounded-lg bg-surface-container-highest text-on-surface font-bold tracking-wide border border-outline-variant hover:bg-surface-bright transition-all active:scale-95 cursor-pointer">Turn
+              GREEN</button>
+          </div>
+        </section>
+
+        <!-- Control Panel -->
+        <section
+          class="bg-surface-container-low rounded-2xl p-8 flex flex-col md:flex-row items-center justify-between gap-8 border border-white/5">
+          <div class="space-y-2 text-center md:text-left">
+            <h2 class="headline-font text-2xl font-bold text-on-surface">Environmental Control Panel</h2>
+            <p class="text-on-surface-variant max-w-md">Global system overrides. Manual intervention pauses AI logic
+              until re-engaged.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <div
+              class="flex items-center gap-4 bg-surface-container-lowest px-6 py-3 rounded-full border border-outline-variant/20">
+              <span class="text-sm font-medium text-on-surface-variant">Auto-Play AI</span>
+              <div class="w-12 h-6 bg-primary-container rounded-full relative cursor-pointer" id="auto-play-toggle">
+                <div class="absolute right-1 top-1 w-4 h-4 bg-on-primary-container rounded-full transition-all"></div>
+              </div>
+            </div>
+            <button
+              class="px-8 py-3 rounded-full border-2 border-primary text-primary font-bold hover:bg-primary/5 transition-all active:scale-95"
+              id="reset-env-btn">
+              Reset Environment
+            </button>
+          </div>
+        </section>
+
+        <!-- Map Section (Replaced Video Upload) -->
+        <section class="bg-surface-container-low rounded-2xl p-8 flex flex-col gap-6 border border-white/5"
+          id="map-section">
+          <div class="space-y-2 text-center md:text-left">
+            <h2 class="headline-font text-2xl font-bold text-on-surface">Live Traffic Map: Guwahati</h2>
+            <p class="text-on-surface-variant max-w-md">Real-time geospatial tracking of city traffic density.</p>
+          </div>
+          <div class="w-full h-[400px] rounded-xl overflow-hidden border border-outline-variant/30 relative">
+            <iframe 
+              src="https://maps.google.com/maps?q=Guwahati&t=m&layer=t&z=13&ie=UTF8&iwloc=&output=embed" 
+              width="100%" 
+              height="100%" 
+              frameborder="0" 
+              style="border:0;" 
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW: SIGNAL LOGIC -->
+      <div id="view-logic" class="view-section">
+        <div class="bg-surface-container-low rounded-2xl p-8 border border-white/5">
+          <h2 class="headline-font text-2xl font-bold text-[#00E676] mb-4">🧠 Signal Logic Parameters</h2>
+          <p class="text-slate-300 mb-8">Adjust the underlying heuristic algorithm thresholds for the traffic controller
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-surface-container p-6 rounded-xl border border-white/5">
+              <label class="text-sm font-medium text-slate-400">Max Lane Capacity (Cars)</label>
+              <input type="range" id="param-max-capacity" min="5" max="30" value="10"
+                class="w-full h-2 bg-surface-container-lowest rounded-lg appearance-none cursor-pointer mt-4">
+              <div class="flex justify-between text-xs text-slate-500 mt-2"><span id="val-cap-min">5</span><span
+                  id="val-cap-max">30</span></div>
+              <div class="mt-2 text-center text-primary font-bold text-lg" id="val-cap-current">10</div>
+            </div>
+            <div class="bg-surface-container p-6 rounded-xl border border-white/5">
+              <label class="text-sm font-medium text-slate-400">Green Light Departure Rate (Cars/Step)</label>
+              <input type="range" id="param-green-rate" min="1" max="10" value="3"
+                class="w-full h-2 bg-surface-container-lowest rounded-lg appearance-none cursor-pointer mt-4">
+              <div class="flex justify-between text-xs text-slate-500 mt-2"><span id="val-rate-min">1/s</span><span
+                  id="val-rate-max">10/s</span></div>
+              <div class="mt-2 text-center text-primary font-bold text-lg" id="val-rate-current">3</div>
+            </div>
+          </div>
+          <div class="mt-8 flex justify-end">
+            <button id="save-logic-btn"
+              class="px-6 py-2 bg-[#00E676]/20 text-[#00E676] rounded-lg hover:bg-[#00E676]/30 active:scale-95 transition-all">Save
+              Core Params</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: FLOW ANALYTICS -->
+    <div id="view-analytics" class="view-section">
+      <div class="bg-surface-container-low rounded-2xl p-8 border border-white/5">
+        <h2 class="headline-font text-2xl font-bold text-secondary mb-4">📈 Flow Analytics Dashboard</h2>
+        <p class="text-slate-300 mb-8">Historical analysis of throughput performance.</p>
+
+        <div
+          class="h-80 bg-surface-container-highest rounded-xl flex items-center justify-center border border-white/5 p-4 relative w-full">
+          <canvas id="analyticsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: SYSTEM LOGS -->
+    <div id="view-logs" class="view-section">
+      <div
+        class="bg-[#060e20] rounded-2xl p-6 border border-white/5 font-mono text-xs overflow-y-auto h-[600px] shadow-inner"
+        id="terminal-output">
+        <div class="text-[#00E676] mb-2">[SYSTEM] Booting control sequence...</div>
+        <div class="text-[#00E676] mb-2">[SYSTEM] Connecting to Zone 7 nodes... OK</div>
+        <div class="text-[#00E676] mb-2">[SYSTEM] AI Engine Ready. Waiting for telemetry...</div>
+      </div>
+    </div>
+
+    <!-- VIEW: PROFILE & ACCOUNTS -->
+    <div id="view-profile" class="view-section py-10">
+      <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Active Account -->
+        <div
+          class="bg-surface-container-low flex flex-col items-center justify-center p-12 rounded-3xl border border-white/5 text-center">
+          <div id="active-avatar"
+            class="w-24 h-24 rounded-full bg-primary-container flex items-center justify-center text-on-primary text-3xl font-bold mb-6">
+            SO</div>
+          <h2 id="active-name" class="text-2xl text-white font-bold">System Operator</h2>
+          <p id="active-role" class="text-slate-400 mt-2 mb-8">Clearance Level 4</p>
+          <div
+            class="p-4 bg-surface-container-lowest rounded-xl border border-outline-variant/30 text-left w-full mb-8">
+            <p class="text-xs text-slate-500 uppercase font-bold mb-1">Active Session</p>
+            <p class="text-sm text-emerald-400 font-mono">Location: Main Control Room</p>
+            <p class="text-sm text-emerald-400 font-mono">Status: Authenticated</p>
+          </div>
+          <button class="w-full py-3 border border-error text-error rounded-xl hover:bg-error/10 transition-colors">Sign
+            Out</button>
+        </div>
+
+        <!-- System Accounts Credentials -->
+        <div class="bg-surface-container-low rounded-3xl p-8 border border-white/5 space-y-6">
+          <h3 class="headline-font text-xl font-bold text-on-surface">Available Accounts</h3>
+          <p class="text-sm text-slate-400">Click to switch operator profiles.</p>
+          <div class="space-y-4">
+            <!-- Account 1 -->
+            <div
+              class="p-4 bg-surface-container rounded-xl border border-primary/40 cursor-pointer hover:bg-white/5 transition-colors account-card relative overflow-hidden"
+              onclick="switchAccount('SO', 'System Operator', 'Clearance Level 4', this)">
+              <div class="absolute inset-y-0 left-0 w-1 bg-primary"></div>
+              <div class="flex justify-between items-center mb-2 pl-4">
+                <span class="font-bold text-primary">System Operator (Admin)</span>
+              </div>
+              <div class="text-sm text-slate-400 font-mono pl-4">User: admin@citymirror.gov</div>
+              <div class="text-sm text-slate-400 font-mono pl-4">Pass: OpSys_Admin_2026!</div>
+            </div>
+            <!-- Account 2 -->
+            <div
+              class="p-4 bg-surface-container rounded-xl border border-white/5 cursor-pointer hover:bg-white/5 transition-colors account-card relative overflow-hidden"
+              onclick="switchAccount('TA', 'Traffic Analyst', 'Clearance Level 2', this)">
+              <div class="absolute inset-y-0 left-0 w-1 bg-transparent indicator"></div>
+              <div class="flex justify-between items-center mb-2 pl-4">
+                <span class="font-bold text-white">Traffic Analyst</span>
+              </div>
+              <div class="text-sm text-slate-400 font-mono pl-4">User: analyst@citymirror.gov</div>
+              <div class="text-sm text-slate-400 font-mono pl-4">Pass: FlowData_24$</div>
+            </div>
+            <!-- Account 3 -->
+            <div
+              class="p-4 bg-surface-container rounded-xl border border-white/5 cursor-pointer hover:bg-white/5 transition-colors account-card relative overflow-hidden"
+              onclick="switchAccount('MR', 'Maintenance Root', 'Clearance Level 5', this)">
+              <div class="absolute inset-y-0 left-0 w-1 bg-transparent indicator"></div>
+              <div class="flex justify-between items-center mb-2 pl-4">
+                <span class="font-bold text-white">Maintenance Root</span>
+              </div>
+              <div class="text-sm text-slate-400 font-mono pl-4">User: root_maint@citymirror.gov</div>
+              <div class="text-sm text-slate-400 font-mono pl-4">Pass: ROOT_override_#99</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <!-- FOOTER -->
+      <footer class="mt-8 py-6 border-t border-white/5 text-center text-slate-500 pb-24 md:pb-6 transition-all duration-300">
+        <p class="text-sm font-medium tracking-widest uppercase">Made By Team NexaPair</p>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- BottomNavBar (Mobile Only) -->
+  <nav
+    class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 md:hidden bg-[#0b1326]/80 backdrop-blur-xl bg-[#1a2332] shadow-[0_-4px_20px_rgba(0,0,0,0.5)] rounded-t-2xl border-t border-white/5">
+    <div
+      class="nav-btn text-[#00E676] scale-110 flex flex-col items-center justify-center p-4 active:scale-90 transition-transform cursor-pointer"
+      data-target="view-live">
+      <span class="material-symbols-outlined">home</span>
+      <span class="font-['Inter'] text-[10px] uppercase tracking-widest mt-1">Live</span>
+    </div>
+    <div
+      class="nav-btn text-slate-500 flex flex-col items-center justify-center p-4 hover:text-emerald-400 active:scale-90 transition-transform cursor-pointer"
+      data-target="view-logic">
+      <span class="material-symbols-outlined">settings_input_component</span>
+      <span class="font-['Inter'] text-[10px] uppercase tracking-widest mt-1">Logic</span>
+    </div>
+    <div
+      class="nav-btn text-slate-500 flex flex-col items-center justify-center p-4 hover:text-emerald-400 active:scale-90 transition-transform cursor-pointer"
+      data-target="view-logs">
+      <span class="material-symbols-outlined">history</span>
+      <span class="font-['Inter'] text-[10px] uppercase tracking-widest mt-1">Logs</span>
+    </div>
+    <div
+      class="nav-btn text-slate-500 flex flex-col items-center justify-center p-4 hover:text-emerald-400 active:scale-90 transition-transform cursor-pointer"
+      data-target="view-profile">
+      <span class="material-symbols-outlined">person</span>
+      <span class="font-['Inter'] text-[10px] uppercase tracking-widest mt-1">Me</span>
+    </div>
+  </nav>
+
+  <script src="./main.js"></script>
+</body>
+
+</html>
